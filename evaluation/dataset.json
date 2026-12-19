@@ -1,0 +1,122 @@
+[
+  {
+    "id": "repair",
+    "reference": "Covered devices qualify for a free repair within 90 days.",
+    "answer": "Covered devices qualify for a free repair within 90 days.",
+    "expected": "SUPPORTED"
+  },
+  {
+    "id": "credits",
+    "reference": "Accounts are eligible for a one-time service credit of €12.50.",
+    "answer": "Accounts are eligible for a one-time service credit of €15.50.",
+    "expected": "CONTRADICTED"
+  },
+  {
+    "id": "shipping-unit",
+    "reference": "Replacement parts arrive in 4 business days.",
+    "answer": "Replacement parts arrive in 4 calendar days.",
+    "expected": "UNSUPPORTED"
+  },
+  {
+    "id": "late-fee",
+    "reference": "Overdue accounts incur a late fee of 5%.",
+    "answer": "Overdue accounts incur a late fee of 5%.",
+    "expected": "SUPPORTED"
+  },
+  {
+    "id": "exchange",
+    "reference": "Damaged items may be exchanged at the original store.",
+    "answer": "Damaged items can be exchanged at the original store.",
+    "expected": "SUPPORTED"
+  },
+  {
+    "id": "bank",
+    "reference": "The transfer fee is $3. The deposit minimum is $8.",
+    "answer": "The transfer fee is $8.",
+    "expected": "CONTRADICTED"
+  },
+  {
+    "id": "warranty",
+    "reference": "Batteries are not covered under the standard warranty.",
+    "answer": "Batteries are covered under the standard warranty.",
+    "expected": "CONTRADICTED"
+  },
+  {
+    "id": "entity",
+    "reference": "The basic plan includes phone support.",
+    "answer": "The premium plan includes phone support.",
+    "expected": "UNSUPPORTED"
+  },
+  {
+    "id": "bound",
+    "reference": "Vouchers are valid for at most 12 months.",
+    "answer": "Vouchers are valid for at most 18 months.",
+    "expected": "UNSUPPORTED"
+  },
+  {
+    "id": "figure",
+    "reference": "Luggage over 20 kg incurs a fee.",
+    "answer": "Luggage over 20 kg incurs a fee.",
+    "expected": "SUPPORTED"
+  },
+  {
+    "id": "absence",
+    "reference": "The coverage period starts at activation.",
+    "answer": "Repairs are available on weekends.",
+    "expected": "UNSUPPORTED"
+  },
+  {
+    "id": "irrelevant",
+    "reference": "Insurance premiums are collected monthly.",
+    "answer": "Jupiter is the largest planet.",
+    "expected": "UNSUPPORTED"
+  },
+  {
+    "id": "condition",
+    "reference": "Warranty service is available only with a serial number.",
+    "answer": "Warranty service is available with a serial number.",
+    "expected": "UNSUPPORTED"
+  },
+  {
+    "id": "conflicting",
+    "reference": "Pickup is free. Pickup is not free.",
+    "answer": "Pickup is free.",
+    "expected": "UNSUPPORTED"
+  },
+  {
+    "id": "exception",
+    "reference": "Members may change their booking unless departure is within 24 hours.",
+    "answer": "Members may change their booking at any time.",
+    "expected": "CONTRADICTED"
+  },
+  {
+    "id": "paraphrase",
+    "reference": "A damaged parcel has to be photographed before filing a claim.",
+    "answer": "You are required to take a photo of a damaged parcel before filing a claim.",
+    "expected": "SUPPORTED"
+  },
+  {
+    "id": "conditional-supported",
+    "reference": "On-site service is available only for commercial accounts.",
+    "answer": "On-site service is available only for commercial accounts.",
+    "expected": "SUPPORTED"
+  },
+  {
+    "id": "negative-paraphrase",
+    "reference": "Guest passes are non-refundable.",
+    "answer": "Guest passes are refundable.",
+    "expected": "CONTRADICTED"
+  },
+  {
+    "id": "multi-evidence",
+    "reference": "Device insurance requires activation. Activation is available only to account holders.",
+    "answer": "Only account holders can qualify for device insurance.",
+    "expected": "SUPPORTED"
+  },
+  {
+    "id": "amount",
+    "reference": "Annual membership costs $95.",
+    "answer": "Annual membership costs €95.",
+    "expected": "UNSUPPORTED"
+  }
+]
