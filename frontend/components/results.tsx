@@ -1,15 +1,58 @@
 "use client";
 
 import { useState } from "react";
-import { CircleAlert, CircleCheck, CircleHelp, Clipboard, Download, ListChecks, TriangleAlert } from "lucide-react";
+import { ChevronDown, CircleAlert, CircleCheck, CircleX, Copy, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Evaluation, Verdict } from "@/lib/api";
+import type { ClaimResult, Evaluation, Verdict } from "@/lib/api";
 
 const verdicts = {
-  SUPPORTED: { label: "Supported", color: "bg-emerald-50 text-emerald-800", icon: CircleCheck },
-  UNSUPPORTED: { label: "Unsupported", color: "bg-amber-50 text-amber-900", icon: CircleHelp },
-  CONTRADICTED: { label: "Contradicted", color: "bg-red-50 text-red-800", icon: CircleAlert },
-};
+  SUPPORTED: { label: "Supported", color: "text-positive", icon: CircleCheck, count: "supported" },
+  UNSUPPORTED: { label: "Unsupported", color: "text-caution", icon: CircleAlert, count: "unsupported" },
+  CONTRADICTED: { label: "Contradicted", color: "text-negative", icon: CircleX, count: "contradicted" },
+} as const;
+const categories = Object.keys(verdicts) as Verdict[];
+
+function ClaimRow({ item }: { item: ClaimResult }) {
+  const { icon: Icon, label, color } = verdicts[item.verdict];
+  return (
+    <li>
+      <details className="group">
+        <summary className="claim-grid cursor-pointer list-none py-4 hover:bg-zinc-50 group-open:bg-zinc-50 [&::-webkit-details-marker]:hidden">
+          <span className="font-mono text-xs text-muted">#{item.id}</span>
+          <span className="col-span-full whitespace-pre-wrap leading-6 md:col-auto">{item.claim}</span>
+          <span className={`col-start-2 row-start-1 inline-flex md:col-auto items-center gap-1.5 text-[13px] font-medium md:row-auto ${color}`}>
+            <Icon size={15} aria-hidden />{label}
+          </span>
+          <span className="col-span-full flex min-w-0 items-center gap-2 text-[13px] text-secondary md:col-auto">
+            {item.evidence_id && <span className="font-mono text-xs">{item.evidence_id}</span>}
+            <span className="truncate">{item.evidence ?? "No excerpt"}</span>
+          </span>
+          <ChevronDown size={15} aria-hidden className="col-start-3 row-start-1 justify-self-end text-secondary group-open:rotate-180 md:col-auto md:row-auto" />
+        </summary>
+        <div className="space-y-3 bg-zinc-50 px-4 pb-4 md:pl-20">
+          <p className="leading-6">{item.reason}</p>
+          {item.evidence && (
+            <blockquote className={`border-l-2 pl-3 ${item.verdict === "UNSUPPORTED" ? "text-muted" : color}`}>
+              <span className="text-xs font-medium">
+                {item.verdict === "CONTRADICTED" ? "Conflicting excerpt" :
+                  item.verdict === "SUPPORTED" ? "Supporting excerpt" : "Closest retrieved excerpt"}
+                <span className="ml-2 font-mono">{item.evidence_id}</span>
+              </span>
+              <p className="mt-1 whitespace-pre-wrap leading-6 text-ink">{item.evidence}</p>
+            </blockquote>
+          )}
+          <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-secondary">
+            <span>Method {item.method.toUpperCase()}</span>
+            {item.similarity !== null && <span>Cosine similarity {item.similarity.toFixed(3)}</span>}
+            {item.nli_scores && <span>NLI scores · {Object.entries(item.nli_scores).map(([key, value]) =>
+              `${key} ${value.toFixed(3)}`).join(" · ")}</span>}
+          </div>
+        </div>
+      </details>
+    </li>
+  );
+}
+
 const overall: Record<string, string> = {
   FULLY_SUPPORTED: "Fully supported",
   PARTIALLY_SUPPORTED: "Partially supported",
@@ -45,97 +88,66 @@ export function Results({ result }: { result: Evaluation }) {
   }
 
   return (
-    <section aria-labelledby="results-title" className="space-y-4 pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="results-title" className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-          <ListChecks size={21} aria-hidden /> Evaluation results
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={copy}><Clipboard size={15} aria-hidden /> Copy JSON</Button>
-          <Button variant="outline" onClick={download}><Download size={15} aria-hidden /> Download JSON</Button>
+    <section aria-labelledby="results-title" className="mt-6 [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h2 id="results-title" className="text-base font-semibold">Analysis results</h2>
+        <div className="flex flex-wrap items-center gap-1">
+          <Button variant="ghost" onClick={copy}><Copy size={14} aria-hidden />Copy JSON</Button>
+          <Button variant="outline" onClick={download}><Download size={14} aria-hidden />Download JSON</Button>
         </div>
       </div>
-      {exportStatus && <p role="status" className="text-sm text-slate-600">{exportStatus}</p>}
+      {exportStatus && <p role="status" className="mt-2 text-right text-[13px] text-secondary">{exportStatus}</p>}
       {result.warnings.map((warning) => (
-        <div role="status" key={warning} className="flex items-start gap-2 rounded-xl bg-amber-50 p-4 text-sm text-amber-950">
-          <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />{warning}
-        </div>
+        <p key={warning} role="status" className="mt-3 border-l-2 border-caution pl-3 text-caution">{warning}</p>
       ))}
-      <div className="grid gap-6 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-[1.1fr_1fr] md:p-6">
-        <div>
-          <div className="flex items-baseline gap-3">
-            <span className="text-4xl font-semibold tracking-tight text-teal-900">{score === null ? "—" : score + "%"}</span>
-            <span className="text-sm font-medium text-slate-600">groundedness</span>
-          </div>
-          {score !== null && (
-            <progress aria-label="Groundedness" value={score} max={100}
-              className="mt-4 h-2 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-teal-700 [&::-webkit-progress-bar]:bg-teal-50 [&::-webkit-progress-value]:bg-teal-700" />
-          )}
-          <p className="mt-3 text-sm text-slate-600">{summary.supported} of {summary.total_claims} claims supported · {result.verification_mode.toUpperCase()} mode</p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4">
+        <div className="flex items-baseline gap-2">
+          <strong className="text-[28px] font-semibold tracking-tight">{score === null ? "—" : score + "%"}</strong>
+          <span className="text-secondary">groundedness</span>
         </div>
-        <div>
-          <p className="mb-3 text-sm font-semibold">{overall[summary.overall_verdict]}</p>
-          <dl className="grid grid-cols-3 gap-2">
-            {([["Supported", summary.supported, "text-emerald-800"], ["Unsupported", summary.unsupported, "text-amber-900"], ["Contradicted", summary.contradicted, "text-red-800"]] as const).map(([label, count, color]) => (
-              <div key={label} className="rounded-lg bg-slate-50 p-2.5">
-                <dt className="break-words text-xs text-slate-600">{label}</dt>
-                <dd className={`mt-1 text-xl font-semibold ${color}`}>{count}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <span className="text-sm font-medium">{overall[summary.overall_verdict]}</span>
+        <span className="text-[13px] text-secondary">{summary.supported} of {summary.total_claims} claims supported</span>
+        <span className="font-mono text-xs text-muted sm:ml-auto">{result.verification_mode.toUpperCase()} mode</span>
       </div>
+      {claims.length > 0 && (
+        <>
+          <div aria-hidden className="flex h-1 gap-px overflow-hidden rounded-sm">
+            {categories.map((key) => {
+              const { count, color } = verdicts[key];
+              return summary[count] > 0 && (
+                <span key={key} className={`bg-current ${color}`} style={{ flex: summary[count] }} />
+              );
+            })}
+          </div>
+          <div role="group" aria-label="Filter claims" className="flex flex-wrap gap-x-5 py-2">
+            {(["ALL", ...categories] as const).map((key) => (
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}
+                className="flex min-h-10 items-center gap-2 border-b-2 border-transparent text-[13px] text-secondary hover:text-ink aria-pressed:border-ink aria-pressed:font-medium aria-pressed:text-ink pointer-coarse:min-h-11">
+                {key === "ALL" ? "All" : verdicts[key].label}
+                <span className={`font-mono text-xs ${key === "ALL" ? "" : verdicts[key].color}`}>
+                  {key === "ALL" ? claims.length : summary[verdicts[key].count]}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="rounded-md border border-line bg-surface">
+            <div aria-hidden className="claim-grid hidden border-b border-line bg-canvas py-2 text-xs font-medium text-secondary md:grid">
+              <span>ID</span><span>Claim</span><span>Verdict</span><span>Evidence</span>
+            </div>
+            {filtered.length === 0 && <p role="status" className="p-4 text-secondary">No claims match this filter.</p>}
+            <ol className="divide-y divide-line">
+              {filtered.map((item) => <ClaimRow key={item.id} item={item} />)}
+            </ol>
+          </div>
+        </>
+      )}
       {result.missing_facts.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <h3 className="font-semibold">Missing required facts</h3>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+        <div className="mt-6 border-t border-line pt-4">
+          <h3 className="text-[15px] font-medium">Missing required facts</h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-secondary">
             {result.missing_facts.map((fact, index) => <li key={index}>{fact}</li>)}
           </ul>
         </div>
-      )}
-      {claims.length > 0 && (
-        <>
-          <div aria-label="Filter claims" className="flex flex-wrap gap-2">
-            <Button variant="outline" aria-pressed={filter === "ALL"} onClick={() => setFilter("ALL")}
-              className={filter === "ALL" ? "border-teal-700 text-teal-900" : ""}>All ({claims.length})</Button>
-            {(Object.keys(verdicts) as Verdict[]).map((verdict) => (
-              <Button key={verdict} variant="outline" aria-pressed={filter === verdict} onClick={() => setFilter(verdict)}
-                className={filter === verdict ? "border-teal-700 text-teal-900" : ""}>
-                {verdicts[verdict].label} ({summary[verdict.toLowerCase() as Lowercase<Verdict>]})
-              </Button>
-            ))}
-          </div>
-          {filtered.length === 0 && <p className="text-sm text-slate-600">No claims match this filter.</p>}
-          <ol className="space-y-3">
-            {filtered.map((item) => {
-              const { icon: Icon, label, color } = verdicts[item.verdict];
-              return (
-                <li key={item.id} className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 [overflow-wrap:anywhere]">
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-slate-600">Claim {item.id}</span>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${color}`}>
-                      <Icon size={14} aria-hidden />{label}
-                    </span>
-                  </div>
-                  <h3 className="font-semibold">{item.claim}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.reason}</p>
-                  {item.evidence && (
-                    <blockquote className="mt-3 whitespace-pre-wrap rounded-r-lg border-l-2 border-teal-600 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                      <span className="mr-2 font-mono text-xs font-semibold text-teal-900">{item.evidence_id}</span>{item.evidence}
-                    </blockquote>
-                  )}
-                  <details className="mt-3 text-sm text-slate-600">
-                    <summary className="w-fit cursor-pointer">Technical details</summary>
-                    <p className="mt-2">Method {item.method.toUpperCase()}
-                      {item.similarity !== null && ` · cosine similarity ${item.similarity.toFixed(3)}`}
-                    </p>
-                    {item.nli_scores && <p>Model scores {Object.entries(item.nli_scores).map(([key, value]) => `${key} ${value.toFixed(3)}`).join(" · ")}</p>}
-                  </details>
-                </li>
-              );
-            })}
-          </ol>
-        </>
       )}
     </section>
   );
