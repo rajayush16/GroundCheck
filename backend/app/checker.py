@@ -2,8 +2,9 @@
 from dataclasses import dataclass, field
 from typing import Literal
 
+from . import nli
 from .retrieval import Retriever
-from .rules import compare
+from .rules import BOUND, NUMBER, QUALIFIER, compare, normalize
 from .text import extract_claims, reference_passages
 
 Mode = Literal["rules", "nli"]
@@ -91,10 +92,59 @@ def check_answer(
     passages = reference_passages(reference)
     retriever = Retriever(passages)
     extracted = extract_claims(answer)
-    claims = [resolve_claim(index, claim, retriever.rank(claim))
-              for index, claim in enumerate(extracted, 1)]
+    ranked = [retriever.rank(claim) for claim in extracted]
+    claims = [resolve_claim(index, claim, candidates)
+              for index, (claim, candidates) in enumerate(zip(extracted, ranked), 1)]
+    warnings = []
+    status = "not_requested"
+    actual_mode: Mode = "rules"
+    if mode == "nli":
+        try:
+            if (status := nli.model_status()) in {"loaded", "cached"}:
+                claims = apply_nli(claims, ranked)
+                actual_mode, status = "nli", "loaded"
+            else:
+                warnings.append("Local NLI is unavailable. Run npm run setup:ml to install and cache it. Rules were used.")
+        except Exception:
+            status = "unavailable"
+            warnings.append("Local NLI could not run. Rules were used.")
     missing = [
         fact for fact in required_facts or []
-        if not any(compare(fact, claim) and compare(fact, claim)[0] == "SUPPORTED" for claim in extracted)
+        if not any(normalize(fact) == normalize(claim) for claim in extracted)
     ]
-    return EvaluationResult(summarize(claims), claims, missing, mode)
+    return EvaluationResult(summarize(claims), claims, missing, actual_mode, warnings, status)
+
+
+def apply_nli(claims: list[ClaimResult], ranked) -> list[ClaimResult]:
+    jobs = []
+    for item, candidates in zip(claims, ranked, strict=True):
+        if item.verdict != "UNSUPPORTED" or "conflicting clauses" in item.reason:
+            continue
+        hypothesis = normalize(item.claim)
+        for passage, similarity in candidates:
+            premise = normalize(passage.text)
+            if NUMBER.findall(premise) != NUMBER.findall(hypothesis):
+                continue
+            if any(pattern.search(premise) or pattern.search(hypothesis) for pattern in (QUALIFIER, BOUND)):
+                continue
+            jobs.append((item, passage, similarity))
+    if not jobs:
+        return claims
+    scores = nli.predict([(passage.text, item.claim) for item, passage, _ in jobs])
+    decisions = {}
+    for (item, passage, similarity), row in zip(jobs, scores, strict=True):
+        if row is None:
+            continue
+        label = max(row, key=row.__getitem__)
+        if label == "neutral" or row[label] < nli.MIN_SCORE:
+            continue
+        verdict = "SUPPORTED" if label == "entailment" else "CONTRADICTED"
+        decisions.setdefault(item.id, {}).setdefault(verdict, ClaimResult(
+            item.id, item.claim, verdict, passage.id, passage.text,
+            f"The local model classified the reference and claim as {label}.",
+            "nli", similarity, row,
+        ))
+    return [
+        next(iter(choices.values())) if len(choices := decisions.get(item.id, {})) == 1 else item
+        for item in claims
+    ]

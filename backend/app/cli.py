@@ -15,7 +15,7 @@ def main() -> None:
     source.add_argument("--example", choices=examples)
     source.add_argument("--reference", type=Path)
     parser.add_argument("--answer", type=Path)
-    parser.add_argument("--mode", choices=["rules"], default="rules")
+    parser.add_argument("--mode", choices=["rules", "nli"], default="rules")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     if bool(args.reference) != bool(args.answer):
