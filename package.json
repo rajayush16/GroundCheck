@@ -5,9 +5,23 @@
     "frontend"
   ],
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || >=24"
   },
   "devDependencies": {
     "concurrently": "9.2.1"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "setup:ml": "node scripts/setup.mjs --ml",
+    "dev": "concurrently --kill-others --names API,WEB \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "start:local": "npm run setup && npm run dev",
+    "dev:frontend": "npm run dev --workspace groundcheck-web",
+    "dev:backend": "node scripts/run-python.mjs -m uvicorn backend.app.api:app --host localhost --port 8000",
+    "demo": "node scripts/run-python.mjs -m backend.app.cli --example mixed",
+    "test": "node scripts/run-python.mjs -m pytest -q",
+    "lint": "npm run lint --workspace groundcheck-web",
+    "typecheck": "npm run typecheck --workspace groundcheck-web",
+    "build": "npm run build --workspace groundcheck-web",
+    "evaluate": "node scripts/run-python.mjs -m evaluation.evaluate"
   }
 }
