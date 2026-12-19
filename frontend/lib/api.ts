@@ -56,6 +56,7 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
     throw new Error("GroundCheck could not reach the local API. Check that the backend is running.");
   }
   if (!response.ok) {
+    if (response.status >= 500) throw new Error("The API could not complete the request. Try again.");
     const body = await response.json().catch(() => null);
     if (Array.isArray(body?.detail)) {
       throw new Error(body.detail.map((entry: { field: string; message: string }) =>
@@ -63,5 +64,9 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
     }
     throw new Error(typeof body?.detail === "string" ? body.detail : "The API could not complete the request.");
   }
-  return response.json();
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("Invalid response from the API. Check the backend and retry.");
+  }
 }

@@ -10,7 +10,7 @@ Install Python 3.11 and Node.js 22.13+ (or Node.js 24+). From the repository roo
 npm.cmd run start:local
 ```
 
-Use `npm` in terminals that can run it directly. This command creates `.venv`, installs locked dependencies, and starts both development servers. Open [the dashboard](http://localhost:3000) or [the API documentation](http://localhost:8000/docs). Choose **Mixed** and click **Analyze Answer**. To run installation and startup separately, use `npm run setup` and `npm run dev`.
+Use `npm` in terminals that can run it directly. This command creates `.venv`, installs locked dependencies, and starts both development servers. Open [the dashboard](http://localhost:3000) or [the API documentation](http://localhost:8000/docs). Choose **Partially supported** from **Load example** and click **Analyze answer**. To run installation and startup separately, use `npm run setup` and `npm run dev`.
 
 ### Python-only setup
 

@@ -23,6 +23,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [connection, setConnection] = useState<"checking" | "online" | "offline">("checking");
+  const feedback = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
   const uploadVersion = useRef(0);
   const submission = useRef(0);
@@ -55,6 +56,13 @@ export default function Home() {
       request.current?.abort();
     };
   }, []);
+
+  useEffect(() => {
+    const panel = feedback.current;
+    if ((result || error) && panel && panel.getBoundingClientRect().top > window.innerHeight - 200) {
+      panel.scrollIntoView({ block: "start" });
+    }
+  }, [result, error]);
 
   function invalidate() {
     uploadVersion.current++;
@@ -101,6 +109,7 @@ export default function Home() {
     } catch (error) {
       if (uploadVersion.current === version) {
         setError(error instanceof TypeError ? "Save the TXT file as UTF-8 and try again." :
+          error instanceof DOMException ? "Could not read the file. Select it again." :
           error instanceof Error ? error.message : "Could not read the selected file.");
       }
     }
@@ -189,7 +198,7 @@ export default function Home() {
               onChange={(text) => { invalidate(); setExample(""); setAnswer(text); }} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 max-md:basis-full">
               <label htmlFor="mode" className="text-[13px] font-medium">Verification mode</label>
               <div className="relative">
                 <select id="mode" value={mode} aria-describedby="mode-help" className="control min-w-22"
@@ -200,7 +209,8 @@ export default function Home() {
                 <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" aria-hidden />
               </div>
               <p id="mode-help" className="max-w-xs text-[13px] leading-5 text-muted max-lg:w-full">
-                {mode === "rules" ? "Deterministic checks" : !health ? "Checking local model availability…" :
+                {mode === "rules" ? "Deterministic checks" : connection === "offline" ? "Reconnect the API to check model availability." :
+                  !health ? "Checking local model availability…" :
                   nliReady ? "Local semantic inference" :
                   "Model unavailable. Run npm run setup:ml to cache it. Checks will use Rules until it’s ready."}
               </p>
@@ -225,14 +235,16 @@ export default function Home() {
             <textarea id="facts" className="mb-4 mt-2 min-h-24 w-full rounded-md border border-line bg-surface p-3 text-base md:text-sm"
               value={facts} onChange={(event) => { invalidate(); setExample(""); setFacts(event.target.value); }} maxLength={10020} />
           </details>
-          {error && <p role="alert" className="my-4 border-l-2 border-negative pl-3 text-sm text-negative">{error}</p>}
         </form>
-        <div role="status" className="sr-only">
+        <div role="status" aria-atomic="true" className="sr-only">
           {busy ? "Analyzing claims and retrieving evidence…" : result && `Analysis complete. ${result.data.summary.supported} of ${result.data.summary.total_claims} claims supported.`}
         </div>
-        {result ? <Results key={result.id} result={result.data} /> : !busy && !error && (
-          <p className="py-6 text-[13px] text-muted">Run an analysis to inspect claim verdicts and supporting evidence.</p>
-        )}
+        <div ref={feedback} className="flow-root scroll-mt-4">
+          {error && <p role="alert" className="my-4 border-l-2 border-negative pl-3 text-negative">{error}</p>}
+          {result ? <Results key={result.id} result={result.data} /> : !busy && !error && (
+            <p className="py-6 text-[13px] text-muted">Run an analysis to inspect claim verdicts and supporting evidence.</p>
+          )}
+        </div>
       </main>
     </>
   );

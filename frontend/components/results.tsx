@@ -17,14 +17,14 @@ function ClaimRow({ item }: { item: ClaimResult }) {
   return (
     <li>
       <details className="group">
-        <summary className="claim-grid cursor-pointer list-none py-4 hover:bg-zinc-50 group-open:bg-zinc-50 [&::-webkit-details-marker]:hidden">
+        <summary className="claim-grid focus-visible:outline-offset-[-2px] cursor-pointer list-none py-4 hover:bg-zinc-50 group-open:bg-zinc-50 [&::-webkit-details-marker]:hidden">
           <span className="font-mono text-xs text-muted">#{item.id}</span>
           <span className="col-span-full whitespace-pre-wrap leading-6 md:col-auto">{item.claim}</span>
           <span className={`col-start-2 row-start-1 inline-flex md:col-auto items-center gap-1.5 text-[13px] font-medium md:row-auto ${color}`}>
             <Icon size={15} aria-hidden />{label}
           </span>
           <span className="col-span-full flex min-w-0 items-center gap-2 text-[13px] text-secondary md:col-auto">
-            {item.evidence_id && <span className="font-mono text-xs">{item.evidence_id}</span>}
+            {item.evidence_id && <span className="shrink-0 whitespace-nowrap font-mono text-xs">{item.evidence_id}</span>}
             <span className="truncate">{item.evidence ?? "No excerpt"}</span>
           </span>
           <ChevronDown size={15} aria-hidden className="col-start-3 row-start-1 justify-self-end text-secondary group-open:rotate-180 md:col-auto md:row-auto" />
@@ -119,10 +119,10 @@ export function Results({ result }: { result: Evaluation }) {
               );
             })}
           </div>
-          <div role="group" aria-label="Filter claims" className="flex flex-wrap gap-x-5 py-2">
+          <div role="group" aria-label="Filter claims" className="grid grid-cols-2 gap-x-3 py-2 min-[380px]:flex min-[380px]:flex-wrap sm:gap-x-5">
             {(["ALL", ...categories] as const).map((key) => (
               <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}
-                className="flex min-h-10 items-center gap-2 border-b-2 border-transparent text-[13px] text-secondary hover:text-ink aria-pressed:border-ink aria-pressed:font-medium aria-pressed:text-ink pointer-coarse:min-h-11">
+                className="flex min-h-10 items-center gap-1.5 border-b-2 border-transparent text-[13px] text-secondary hover:text-ink aria-pressed:border-ink aria-pressed:font-medium aria-pressed:text-ink pointer-coarse:min-h-11">
                 {key === "ALL" ? "All" : verdicts[key].label}
                 <span className={`font-mono text-xs ${key === "ALL" ? "" : verdicts[key].color}`}>
                   {key === "ALL" ? claims.length : summary[verdicts[key].count]}
@@ -130,7 +130,7 @@ export function Results({ result }: { result: Evaluation }) {
               </button>
             ))}
           </div>
-          <div className="rounded-md border border-line bg-surface">
+          <div className="overflow-hidden rounded-md border border-line bg-surface">
             <div aria-hidden className="claim-grid hidden border-b border-line bg-canvas py-2 text-xs font-medium text-secondary md:grid">
               <span>ID</span><span>Claim</span><span>Verdict</span><span>Evidence</span>
             </div>
