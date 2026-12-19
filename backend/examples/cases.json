@@ -1,0 +1,108 @@
+[
+  {
+    "id": "supported",
+    "title": "Fully supported",
+    "reference": "Customers may return eligible products within 30 days of purchase. Products must be unused. Refunds are processed within 7 business days.",
+    "answer": "Customers may return eligible products within 30 days of purchase. Products must be unused.",
+    "expected": [
+      "SUPPORTED",
+      "SUPPORTED"
+    ],
+    "required_facts": []
+  },
+  {
+    "id": "unsupported",
+    "title": "Unsupported",
+    "reference": "Customers may cancel their subscription at any time. Refunds are available within 14 days of purchase.",
+    "answer": "Customers receive a complimentary premium subscription after cancellation.",
+    "expected": [
+      "UNSUPPORTED"
+    ],
+    "required_facts": []
+  },
+  {
+    "id": "mixed",
+    "title": "Mixed",
+    "reference": "Standard delivery is free for orders above $100. Express delivery costs $15.",
+    "answer": "Express delivery costs $15. Customers also receive a free gift with every order.",
+    "expected": [
+      "SUPPORTED",
+      "UNSUPPORTED"
+    ],
+    "required_facts": []
+  },
+  {
+    "id": "contradicted",
+    "title": "Contradicted",
+    "reference": "The maximum return window is 30 days. Gift cards are non-refundable.",
+    "answer": "The maximum return window is 60 days. Gift cards are refundable.",
+    "expected": [
+      "CONTRADICTED",
+      "CONTRADICTED"
+    ],
+    "required_facts": []
+  },
+  {
+    "id": "off-topic",
+    "title": "Off-topic",
+    "reference": "Customers can cancel their membership at any time. Membership fees are billed monthly.",
+    "answer": "The capital of France is Paris.",
+    "expected": [
+      "UNSUPPORTED"
+    ],
+    "required_facts": []
+  },
+  {
+    "id": "missing",
+    "title": "Missing facts",
+    "reference": "Products can be returned within 30 days. Products must be unused. Proof of purchase is required.",
+    "answer": "Products can be returned within 30 days.",
+    "expected": [
+      "SUPPORTED"
+    ],
+    "required_facts": [
+      "Products must be unused.",
+      "Proof of purchase is required."
+    ]
+  },
+  {
+    "id": "numerical",
+    "title": "Numerical consistency",
+    "reference": "Standard shipping costs $5. Express shipping costs $15.",
+    "answer": "Standard shipping costs $15.",
+    "expected": [
+      "CONTRADICTED"
+    ],
+    "required_facts": []
+  },
+  {
+    "id": "negation",
+    "title": "Negation",
+    "reference": "International orders are not eligible for free shipping.",
+    "answer": "International orders are eligible for free shipping.",
+    "expected": [
+      "CONTRADICTED"
+    ],
+    "required_facts": []
+  },
+  {
+    "id": "conditional",
+    "title": "Conditional policy",
+    "reference": "Free shipping is available only for orders above $100.",
+    "answer": "All orders qualify for free shipping.",
+    "expected": [
+      "CONTRADICTED"
+    ],
+    "required_facts": []
+  },
+  {
+    "id": "paraphrase",
+    "title": "Paraphrase",
+    "reference": "Customers may terminate their subscription whenever they wish.",
+    "answer": "Users can cancel their subscription at any time.",
+    "expected": [
+      "SUPPORTED"
+    ],
+    "required_facts": []
+  }
+]
