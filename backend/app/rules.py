@@ -38,6 +38,14 @@ def compare(claim: str, evidence: str) -> tuple[str, str] | None:
                 return "CONTRADICTED", "The reference restricts this benefit to a narrower range of cases."
         return None
 
+    permission = re.fullmatch(r"customers may (return|exchange|cancel) (.+)", right)
+    passive = re.fullmatch(r"(.+) may be (returned|exchanged|cancelled|canceled)(.*)", left)
+    if permission and passive:
+        verb, subject = permission.groups()
+        item, action, remainder = passive.groups()
+        if action.startswith(verb) and subject == item + remainder:
+            return "SUPPORTED", "The reference explicitly grants this permission to customers."
+
     obligation = r"(.+) must provide (.+)"
     waiver = r"(.+) (?:do|does) not (?:need(?: to)?|have to)(?: provide)? (.+)"
     for required, waived in ((left, right), (right, left)):

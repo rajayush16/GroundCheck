@@ -68,3 +68,11 @@ def test_required_document_waiver_conflicts_with_obligation():
     result = check_answer("Customers must provide proof of purchase.", claim)
     assert result.claims[0].verdict == "CONTRADICTED"
     assert check_answer("Customers must not provide proof of purchase.", claim).claims[0].verdict == "UNSUPPORTED"
+
+
+def test_passive_permission_keeps_the_item_and_scope():
+    policy = "Customers may return products within 30 days."
+    claim = "Products may be returned within 30 days."
+    assert check_answer(policy, claim).claims[0].verdict == "SUPPORTED"
+    assert check_answer(policy, "Products may be returned within 60 days.").claims[0].verdict == "UNSUPPORTED"
+    assert check_answer(policy, "Gift cards may be returned within 30 days.").claims[0].verdict == "UNSUPPORTED"
