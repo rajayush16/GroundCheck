@@ -13,7 +13,10 @@ TOKEN = r"(?u)[$€£]?\d+(?:\.\d+)?%?|[^\W\d_]+(?:['’][^\W\d_]+)?"
 
 class Retriever:
     def __init__(self, passages: list[Passage]):
-        self.passages = list({p.text: p for p in reversed(passages)}.values())[::-1]
+        unique = {}
+        for passage in passages:
+            unique.setdefault(passage.text, passage)
+        self.passages = list(unique.values())
         self.vectorizer = TfidfVectorizer(token_pattern=TOKEN, ngram_range=(1, 2))
         self.matrix = None
         if any(re.search(TOKEN, p.text) for p in self.passages):
@@ -25,4 +28,4 @@ class Retriever:
         query = self.vectorizer.transform([claim])
         scores = cosine_similarity(query, self.matrix).ravel()
         indices = sorted(range(len(scores)), key=lambda index: -scores[index])
-        return [(self.passages[i], float(scores[i])) for i in indices[:top_k] if scores[i] >= minimum]
+        return [(self.passages[i], min(1.0, float(scores[i]))) for i in indices[:top_k] if scores[i] >= minimum]

@@ -10,8 +10,6 @@ REWRITES = (
     (r"\bnon[- ]refundable\b", "not refundable"),
     (r"\b(?:cannot|can't|may not)\b", "may not"),
     (r"\bcan\b", "may"),
-    (r"\b(?:do|does) not (?:need|have to)(?: to)?\b", "must not-require"),
-    (r"\bmust provide\b", "must require"),
 )
 
 
@@ -37,8 +35,16 @@ def compare(claim: str, evidence: str) -> tuple[str, str] | None:
         if unrestricted and restricted:
             entity, benefit = unrestricted.groups()
             if restricted[1] == benefit and restricted[2].startswith(f"{entity} "):
-                return "CONTRADICTED", "The reference restricts this benefit to eligible orders."
+                return "CONTRADICTED", "The reference restricts this benefit to a narrower range of cases."
         return None
+
+    obligation = r"(.+) must provide (.+)"
+    waiver = r"(.+) (?:do|does) not (?:need(?: to)?|have to)(?: provide)? (.+)"
+    for required, waived in ((left, right), (right, left)):
+        requirement = re.fullmatch(obligation, required)
+        exception = re.fullmatch(waiver, waived)
+        if requirement and exception and requirement.groups() == exception.groups():
+            return "CONTRADICTED", "The reference and claim disagree on whether the same item is required."
 
     if re.sub(r"\bnot ", "", left) == re.sub(r"\bnot ", "", right):
         if (" not " in f" {left} ") != (" not " in f" {right} "):
@@ -48,10 +54,9 @@ def compare(claim: str, evidence: str) -> tuple[str, str] | None:
     if len(left_numbers) == len(right_numbers) == 1 and left_numbers != right_numbers:
         left_shape = NUMBER.sub("<value>", left)
         right_shape = NUMBER.sub("<value>", right)
-        same_unit = NUMBER.sub("", left_numbers[0]) == NUMBER.sub("", right_numbers[0])
         left_unit = re.sub(r"\d+(?:\.\d+)?", "", left_numbers[0])
         right_unit = re.sub(r"\d+(?:\.\d+)?", "", right_numbers[0])
-        if same_unit and left_unit == right_unit and left_shape == right_shape and not BOUND.search(left):
+        if left_unit == right_unit and left_shape == right_shape and not BOUND.search(left):
             return "CONTRADICTED", (
                 f"The claim specifies {left_numbers[0]}, while the matching policy specifies "
                 f"{right_numbers[0]}."

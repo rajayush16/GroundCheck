@@ -54,3 +54,17 @@ def test_cli_json():
     completed = subprocess.run([sys.executable, "-m", "backend.app.cli", "--example", "mixed", "--json"],
                                check=True, capture_output=True, text=True)
     assert json.loads(completed.stdout)["summary"]["groundedness_score"] == 50.0
+
+
+def test_adjacent_exception_remains_attached():
+    reference = "Members may return devices. Except refurbished devices."
+    result = check_answer(reference, "Members may return devices.")
+    assert result.claims[0].verdict == "UNSUPPORTED"
+    assert result.claims[0].evidence == reference
+
+
+def test_required_document_waiver_conflicts_with_obligation():
+    claim = "Customers do not need proof of purchase."
+    result = check_answer("Customers must provide proof of purchase.", claim)
+    assert result.claims[0].verdict == "CONTRADICTED"
+    assert check_answer("Customers must not provide proof of purchase.", claim).claims[0].verdict == "UNSUPPORTED"

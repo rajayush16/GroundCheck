@@ -6,6 +6,7 @@ BOUNDARY = re.compile(r"(?<=[.!?])\s+|\r?\n+|(?<=;)\s+")
 ABBREVIATION = re.compile(r"(?:\b(?:mr|mrs|ms|dr|vs|etc|no|e\.g|i\.e)|\b[A-Z])\.$", re.I)
 BULLET = re.compile(r"^\s*(?:[-*•]\s+|\d+[.)]\s+)")
 COORDINATION = re.compile(r",\s+and\s+(?=(?:they|we|you|customers|users|refunds|orders)\s+\w+)", re.I)
+CONTINUATION = re.compile(r"^(?:except\b|unless\b|only if\b|this applies only\b)", re.I)
 GREETING = re.compile(r"(?:hello|hi|hey|thank you(?: for contacting us)?|thanks|i hope this helps|have a great day)[!. ]*", re.I)
 
 
@@ -41,4 +42,15 @@ def extract_claims(answer: str) -> list[str]:
 
 
 def reference_passages(reference: str) -> list[Passage]:
-    return [Passage(f"R{index}", text) for index, text in enumerate(segments(reference), 1)]
+    spans: list[tuple[int, int]] = []
+    cursor = 0
+    for excerpt in segments(reference):
+        start = reference.index(excerpt, cursor)
+        end = start + len(excerpt)
+        if spans and CONTINUATION.match(excerpt) and not re.search(r"\n\s*\n", reference[cursor:start]):
+            spans[-1] = (spans[-1][0], end)
+        else:
+            spans.append((start, end))
+        cursor = end
+    return [Passage(f"R{index}", reference[start:end])
+            for index, (start, end) in enumerate(spans, 1)]
