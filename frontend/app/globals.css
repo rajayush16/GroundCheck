@@ -1,26 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
-  --background: #f5f7f7;
-  --foreground: #132526;
+@theme {
+  --color-canvas: #fafafa;
+  --color-surface: #fff;
+  --color-ink: #18181b;
+  --color-secondary: #52525b;
+  --color-muted: #686871;
+  --color-line: #e0e0e4;
+  --color-accent: #0f766e;
+  --color-positive: #13734b;
+  --color-caution: #985204;
+  --color-negative: #b42327;
+  --font-sans: Inter, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, monospace;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+  }
+
+  button:enabled, select:enabled, summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  textarea:focus-visible {
+    outline-offset: -2px;
+  }
+
+  ::selection {
+    background: #c4ede8;
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0s !important;
+      animation: none !important;
+    }
+  }
 }
 
-:focus-visible {
-  outline: 2px solid #0f766e;
-  outline-offset: 4px;
-}
-
-textarea:focus-visible {
-  outline-offset: -2px;
-}
-
-::selection {
-  background: #ccfbf1;
+@utility workspace {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-12;
 }
