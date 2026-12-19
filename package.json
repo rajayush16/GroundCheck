@@ -1,0 +1,13 @@
+{
+  "name": "groundcheck",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "9.2.1"
+  }
+}
