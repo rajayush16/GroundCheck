@@ -5,6 +5,13 @@ from .retrieval import TOKEN
 
 NUMBER = re.compile(r"[$€£]?\d+(?:\.\d+)?%?")
 QUALIFIER = re.compile(r"\b(?:only|unless|except|if|provided|subject to)\b")
+MEASURE = re.compile(
+    r"\d+(?:\.\d+)? (?P<unit>(?:(?:business|calendar) )?"
+    r"(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|kilograms?|kg|pounds?|lbs?|cents?))\b"
+)
+PREDICATE = re.compile(
+    r"(.+?) ((?:is|are|has|have|may|must|includes?|costs?|qualify|qualifies|receives?) .+)"
+)
 BOUND = re.compile(r"\b(?:within|under|above|before|after|at least|at most|up to|more than|less than)\b")
 REWRITES = (
     (r"\bnon[- ]refundable\b", "not refundable"),
@@ -70,3 +77,25 @@ def compare(claim: str, evidence: str) -> tuple[str, str] | None:
                 f"{right_numbers[0]}."
             )
     return None
+
+
+def eligible_for_nli(premise: str, hypothesis: str) -> bool:
+    """Keep higher-risk comparisons in the deterministic rules path."""
+    left, right = normalize(premise), normalize(hypothesis)
+    if NUMBER.findall(left) != NUMBER.findall(right):
+        return False
+    if [unit.rstrip("s") for unit in MEASURE.findall(left)] != [
+        unit.rstrip("s") for unit in MEASURE.findall(right)
+    ]:
+        return False
+    if QUALIFIER.search(left) or QUALIFIER.search(right):
+        return False
+    left_bound = BOUND.search(left)
+    right_bound = BOUND.search(right)
+    if left_bound or right_bound:
+        if not left_bound or not right_bound or left[left_bound.start():] != right[right_bound.start():]:
+            return False
+    source = PREDICATE.fullmatch(left)
+    claim = PREDICATE.fullmatch(right)
+    # A predicate applied to one subject supplies no policy for a different subject.
+    return not (source and claim and source[2] == claim[2] and source[1] != claim[1])

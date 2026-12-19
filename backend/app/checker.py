@@ -4,7 +4,7 @@ from typing import Literal
 
 from . import nli
 from .retrieval import Retriever
-from .rules import BOUND, NUMBER, QUALIFIER, compare, normalize
+from .rules import compare, eligible_for_nli, normalize
 from .text import Passage, extract_claims, reference_passages
 
 Mode = Literal["rules", "nli"]
@@ -125,14 +125,9 @@ def apply_nli(
     for item, candidates in zip(claims, ranked, strict=True):
         if item.verdict != "UNSUPPORTED" or "conflicting clauses" in item.reason:
             continue
-        hypothesis = normalize(item.claim)
         for passage, similarity in candidates:
-            premise = normalize(passage.text)
-            if NUMBER.findall(premise) != NUMBER.findall(hypothesis):
-                continue
-            if any(pattern.search(premise) or pattern.search(hypothesis) for pattern in (QUALIFIER, BOUND)):
-                continue
-            jobs.append((item, passage, similarity))
+            if eligible_for_nli(passage.text, item.claim):
+                jobs.append((item, passage, similarity))
     if not jobs:
         return claims, False
     scores = nli.predict([(passage.text, item.claim) for item, passage, _ in jobs])

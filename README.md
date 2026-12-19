@@ -65,7 +65,7 @@ Required facts are optional and matched against normalized answer claims. A grou
 
 ### Optional local NLI
 
-Run `npm run setup:ml` once to install PyTorch CPU dependencies and cache the model in `.cache/huggingface`. Downloads can be large. After setup, choose **NLI** in the dashboard or pass `--mode nli` to the CLI. Inference uses local files and can run offline. The model reports entailment, contradiction, and neutral scores. The 0.85 cutoff is a heuristic. Its softmax values are model scores and should not be interpreted as calibrated probabilities of correctness. The rules path handles definite matches first and screens out unresolved pairs with different numbers or explicit qualifiers. If the model is unavailable, the application returns the rules report with a warning.
+Run `npm run setup:ml` once to install PyTorch CPU dependencies and cache the model in `.cache/huggingface`. Downloads can be large. After setup, choose **NLI** in the dashboard or pass `--mode nli` to the CLI. Inference uses local files and can run offline. The model reports entailment, contradiction, and neutral scores. The 0.85 cutoff is a heuristic. Its softmax values are model scores and should not be interpreted as calibrated probabilities of correctness. The rules path handles definite matches first. It screens out unresolved pairs with different quantities, different units, clear subject changes, and conditional qualifiers. Temporal bounds must share the same wording and anchor before a pair reaches the model. If the model is unavailable, the application returns the rules report with a warning.
 
 ## CLI and API
 
@@ -102,7 +102,14 @@ npm run evaluate
 
 Run `python -m pytest -m "not integration"` in the virtual environment for the lightweight backend suite. The cached-model test skips when weights are unavailable. Run `npm run evaluate -- --mode nli` after optional setup to use the same labelled sample with NLI requested.
 
-Rules matched 17 of 20 labels on the small, manually labelled sample (85.0% accuracy, 0.855 macro F1). All three misses returned unsupported. They involved an omitted exception, a paraphrase, and a conclusion that required linking two clauses. The data is illustrative and was designed for inspection rather than to estimate production performance.
+| Mode requested | Correct / total | Accuracy | Macro F1 |
+| --- | ---: | ---: | ---: |
+| Rules | 17 / 20 | 85.0% | 0.855 |
+| Rules with optional NLI | 18 / 20 | 90.0% | 0.900 |
+
+The model resolved a paraphrase with a shared temporal anchor. Both configurations missed an omitted exception and a conclusion that required linking two clauses. An earlier NLI run exposed unit and subject errors that informed the deterministic guards. The sample is development data and gives no estimate of production accuracy.
+
+The full local backend suite passed 45 tests with the cached CPU model and Hugging Face offline mode enabled.
 
 ## Limitations and next improvement
 
