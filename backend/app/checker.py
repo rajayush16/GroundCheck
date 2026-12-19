@@ -87,8 +87,8 @@ def check_answer(
 ) -> EvaluationResult:
     if not reference.strip() or not answer.strip():
         raise ValueError("Reference and answer must both contain text.")
-    if mode != "rules":
-        raise ValueError("The supported verification mode is rules.")
+    if mode not in ("rules", "nli"):
+        raise ValueError("Verification mode must be rules or nli.")
     passages = reference_passages(reference)
     retriever = Retriever(passages)
     extracted = extract_claims(answer)
