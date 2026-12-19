@@ -1,48 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDownToLine, ArrowRight, BookOpen, FileText, Github, ListChecks, LoaderCircle, RotateCcw, ChevronDown } from "lucide-react";
+import { ChevronDown, Github, LoaderCircle, RotateCcw } from "lucide-react";
 import Image from "next/image";
+import { Editor } from "@/components/editor";
 import { Results } from "@/components/results";
 import { Button } from "@/components/ui/button";
 import { api, type Evaluation, type Example, type Health, type Mode } from "@/lib/api";
 
 const MAX_REFERENCE = 24000;
 const MAX_ANSWER = 8000;
-
-function Editor({ id, label, text, max, placeholder, onChange, onFile }: {
-  id: string; label: string; text: string; max: number; placeholder: string;
-  onChange: (text: string) => void; onFile?: (file: File) => void;
-}) {
-  const Icon = id === "reference" ? BookOpen : FileText;
-  return (
-    <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-1 border-b border-slate-100 px-4">
-        <label htmlFor={id} className="flex items-center gap-2.5 text-sm font-semibold">
-          <Icon size={17} className="text-teal-800" aria-hidden />{label}
-        </label>
-        <div className="flex items-center">
-          {onFile && <label className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-slate-600 hover:bg-slate-100 focus-within:outline-2 focus-within:outline-teal-700">
-            <ArrowDownToLine size={13} aria-hidden /> Upload TXT
-            <input type="file" aria-label="Upload TXT reference" accept=".txt,text/plain" className="sr-only" onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              if (file) onFile(file);
-              event.currentTarget.value = "";
-            }} />
-          </label>}
-          <Button variant="ghost" className="min-h-8 px-2 text-xs" onClick={() => onChange("")}
-            aria-label={`Clear ${label.toLowerCase()}`} disabled={!text}>Clear</Button>
-        </div>
-      </div>
-      <textarea id={id} value={text} onChange={(event) => onChange(event.target.value)}
-        aria-describedby={id + "-count"} placeholder={placeholder} maxLength={max}
-        className="block min-h-49 w-full resize-y px-4 py-4 text-sm leading-6 placeholder:text-slate-500" />
-      <div id={id + "-count"} className="border-t border-slate-100 px-4 py-2.5 text-right font-mono text-[11px] text-slate-600">
-        {text.length.toLocaleString("en-US")} / {max.toLocaleString("en-US")}
-      </div>
-    </div>
-  );
-}
 
 export default function Home() {
   const [reference, setReference] = useState("");
@@ -74,6 +41,7 @@ export default function Home() {
         setHealth(healthResult.value);
         setConnection(healthResult.value.status === "ok" ? "online" : "offline");
       } else {
+        setHealth(null);
         setConnection("offline");
       }
       if (examplesResult.status === "fulfilled") setExamples(examplesResult.value);
@@ -206,8 +174,13 @@ export default function Home() {
             <ChevronDown size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" aria-hidden />
           </label>
         </div>
-        <form onSubmit={analyze} className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
+        <form onSubmit={analyze} onKeyDown={(event) => {
+          if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            if (!event.repeat) event.currentTarget.requestSubmit();
+          }
+        }}>
+          <div className="grid divide-y divide-line overflow-hidden rounded-lg border border-zinc-300 bg-surface md:h-[388px] md:min-h-72 md:resize-y md:grid-cols-2 md:divide-x md:divide-y-0">
             <Editor id="reference" label="Reference document" text={reference} max={MAX_REFERENCE}
               placeholder="Paste the policy or source text here…" onFile={upload}
               onChange={(text) => { invalidate(); setExample(""); setReference(text); }} />
@@ -215,45 +188,50 @@ export default function Home() {
               placeholder="Paste the answer you want to check…"
               onChange={(text) => { invalidate(); setExample(""); setAnswer(text); }} />
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="min-w-0">
-                <label htmlFor="mode" className="block text-sm font-semibold">Verification mode</label>
-                <div className="mt-2 flex flex-wrap items-center gap-2.5">
-                  <select id="mode" value={mode} onChange={(event) => { invalidate(); setMode(event.target.value as Mode); }}
-                    className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm">
-                    <option value="rules">Rules</option><option value="nli">NLI</option>
-                  </select>
-                  <p className="max-w-sm text-xs leading-5 text-slate-600">
-                    {mode === "rules" ? "Deterministic checks without a model download." :
-                      nliReady ? "Cached local model for semantic inference." :
-                      "Model unavailable. Run npm run setup:ml to cache it. Checks will use Rules until it’s ready."}
-                  </p>
-                </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <label htmlFor="mode" className="text-[13px] font-medium">Verification mode</label>
+              <div className="relative">
+                <select id="mode" value={mode} aria-describedby="mode-help" className="control min-w-22"
+                  onChange={(event) => { invalidate(); setMode(event.target.value as Mode); }}>
+                  <option value="rules">Rules</option>
+                  <option value="nli">NLI</option>
+                </select>
+                <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" aria-hidden />
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={reset}><RotateCcw size={15} aria-hidden />Reset</Button>
-                <Button type="submit" disabled={busy || !reference.trim() || !answer.trim()}>
-                  {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <ArrowRight size={16} aria-hidden />}
-                  {busy ? "Analyzing…" : "Analyze Answer"}
-                </Button>
-              </div>
+              <p id="mode-help" className="max-w-xs text-[13px] leading-5 text-muted max-lg:w-full">
+                {mode === "rules" ? "Deterministic checks" : !health ? "Checking local model availability…" :
+                  nliReady ? "Local semantic inference" :
+                  "Model unavailable. Run npm run setup:ml to cache it. Checks will use Rules until it’s ready."}
+              </p>
             </div>
-            <details className="mt-4 border-t border-slate-100 pt-3">
-              <summary className="w-fit cursor-pointer text-sm font-medium text-slate-600">Required facts (optional)</summary>
-              <label htmlFor="facts" className="mt-3 block text-xs text-slate-600">Enter one fact per line.</label>
-              <textarea id="facts" className="mt-2 min-h-20 w-full rounded-lg border border-slate-200 p-3 text-sm"
-                value={facts} onChange={(event) => { invalidate(); setFacts(event.target.value); }} maxLength={10020} />
-            </details>
+            <div className="flex items-center gap-2 max-md:w-full">
+              <Button variant="ghost" onClick={reset}><RotateCcw size={14} aria-hidden />Reset</Button>
+              <Button type="submit" disabled={busy || !reference.trim() || !answer.trim()}
+                aria-keyshortcuts="Control+Enter Meta+Enter" className="min-h-10 gap-3 px-4 text-sm max-md:flex-1">
+                {busy && <LoaderCircle size={16} className="animate-spin" aria-hidden />}
+                {busy ? "Analyzing…" : "Analyze answer"}
+                {!busy && <kbd aria-hidden className="hidden rounded border border-white/30 px-1.5 font-mono text-xs sm:inline">Ctrl ↵</kbd>}
+              </Button>
+            </div>
           </div>
-          {busy && <p role="status" className="text-sm text-slate-700">Analyzing claims and retrieving evidence…</p>}
-          {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">{error}</p>}
+          <details className="group border-y border-line">
+            <summary className="flex min-h-11 w-fit list-none items-center gap-2 text-[13px] font-medium [&::-webkit-details-marker]:hidden">
+              <ChevronDown size={14} className="-rotate-90 group-open:rotate-0" aria-hidden />
+              Required facts
+              {facts.trim() && <span className="font-mono text-xs text-secondary">{facts.split(/\r?\n/).filter((fact) => fact.trim()).length}</span>}
+            </summary>
+            <label htmlFor="facts" className="block text-[13px] text-secondary">Enter one fact per line, up to 20 facts of 500 characters each.</label>
+            <textarea id="facts" className="mb-4 mt-2 min-h-24 w-full rounded-md border border-line bg-surface p-3 text-base md:text-sm"
+              value={facts} onChange={(event) => { invalidate(); setExample(""); setFacts(event.target.value); }} maxLength={10020} />
+          </details>
+          {error && <p role="alert" className="my-4 border-l-2 border-negative pl-3 text-sm text-negative">{error}</p>}
         </form>
-        {result ? <Results key={result.id} result={result.data} /> : !busy && (
-          <div className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 px-4 py-4 text-sm text-slate-600">
-            <ListChecks size={21} className="shrink-0 text-teal-800" aria-hidden />
-            <p>Run an analysis to see the groundedness score, claim verdicts and evidence.</p>
-          </div>
+        <div role="status" className="sr-only">
+          {busy ? "Analyzing claims and retrieving evidence…" : result && `Analysis complete. ${result.data.summary.supported} of ${result.data.summary.total_claims} claims supported.`}
+        </div>
+        {result ? <Results key={result.id} result={result.data} /> : !busy && !error && (
+          <p className="py-6 text-[13px] text-muted">Run an analysis to inspect claim verdicts and supporting evidence.</p>
         )}
       </main>
     </>
