@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDownToLine, ArrowRight, BookOpen, FileText, Github, ListChecks, LoaderCircle, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, BookOpen, FileText, Github, ListChecks, LoaderCircle, RotateCcw, ChevronDown } from "lucide-react";
+import Image from "next/image";
 import { Results } from "@/components/results";
 import { Button } from "@/components/ui/button";
 import { api, type Evaluation, type Example, type Health, type Mode } from "@/lib/api";
@@ -168,46 +169,44 @@ export default function Home() {
 
   return (
     <>
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-7">
-          <div className="flex items-center gap-2.5">
-            <div className="grid size-9 place-items-center rounded-lg bg-teal-900 text-white">
-              <ShieldCheck size={21} aria-hidden />
-            </div>
-            <div>
-              <span className="block text-base font-bold leading-tight tracking-tight">GroundCheck</span>
-              <span className="hidden text-xs text-slate-600 sm:block">Verify every claim. Ground every answer.</span>
-            </div>
+      <header className="border-b border-line bg-surface">
+        <div className="workspace flex h-15 items-center justify-between">
+          <div className="flex items-center gap-2 text-[18px] font-semibold tracking-tight">
+            <Image src="/icon.svg" width={28} height={28} alt="" unoptimized />
+            GroundCheck
           </div>
-          <div className="flex items-center gap-3 text-sm sm:gap-5">
-            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600" role="status">
-              <span aria-hidden className={`size-1.5 rounded-full ${connection === "online" ? "bg-emerald-600" : "bg-slate-400"}`} />
+          <div className="flex items-center gap-4 sm:gap-5">
+            <span role="status" className="flex items-center gap-2 text-[13px] text-secondary">
+              <span aria-hidden className={`size-1.5 rounded-full ${connection === "online" ? "bg-positive" : "bg-muted"}`} />
               {connection === "online" ? "API online" : connection === "checking" ? "Checking API" : "API offline"}
             </span>
-            <a href="https://github.com/rajayush16/GroundCheck" className="flex items-center gap-1.5 rounded-md font-medium hover:text-teal-800">
-              <Github size={17} aria-hidden /><span className="hidden sm:inline">GitHub</span><span className="sr-only sm:hidden">GitHub</span>
+            <span className="h-4 border-l border-line" aria-hidden />
+            <a href="https://github.com/rajayush16/GroundCheck" aria-label="GitHub"
+              className="flex min-h-11 min-w-8 items-center justify-center gap-2 rounded text-[13px] font-medium hover:underline">
+              <Github size={17} aria-hidden /><span className="hidden sm:inline">GitHub</span>
             </a>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl space-y-6 px-4 pb-10 pt-8 sm:px-7 sm:pt-12">
-        <div>
-          <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-[2.5rem]">Check how well an AI answer is grounded.</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            Compare an AI-generated answer against a reference document and identify unsupported or contradictory claims.
-          </p>
+      <main className="workspace pb-12 pt-6 md:pt-9">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-[26px] font-semibold leading-9 tracking-tight sm:text-[28px]">Answer verification</h1>
+            <p className="mt-1 text-secondary">Compare an answer against its source and inspect the evidence behind each claim.</p>
+          </div>
+          <label className="relative">
+            <span className="sr-only">Load example</span>
+            <select id="example" value={example} onChange={(event) => chooseExample(event.target.value)}
+              disabled={!examples.length} className="control max-w-full">
+              <option value="" disabled>{examples.length ? "Load example" : "Examples unavailable"}</option>
+              {examples.map((item) => (
+                <option key={item.id} value={item.id}>{item.id === "mixed" ? "Partially supported" : item.title}</option>
+              ))}
+            </select>
+            <ChevronDown size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" aria-hidden />
+          </label>
         </div>
         <form onSubmit={analyze} className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <label htmlFor="example" className="flex items-center gap-2 pr-2 text-sm font-semibold text-teal-900">
-              <Sparkles size={16} aria-hidden /> Try an example
-            </label>
-            <select id="example" value={example} onChange={(event) => chooseExample(event.target.value)}
-              disabled={!examples.length} className="min-h-9 rounded-md border border-slate-200 bg-slate-50 px-2.5 text-sm text-slate-700">
-              <option value="" disabled>{examples.length ? "Select an example" : "Examples unavailable"}</option>
-              {examples.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </select>
-          </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Editor id="reference" label="Reference document" text={reference} max={MAX_REFERENCE}
               placeholder="Paste the policy or source text here…" onFile={upload}
