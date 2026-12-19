@@ -19,7 +19,7 @@ export function Editor({ id, label, text, max, placeholder, onChange, onFile }: 
         <div className="flex items-center">
           {onFile && (
             <>
-              <label className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded px-2 text-[13px] text-secondary hover:bg-zinc-100 focus-within:outline-2 focus-within:outline-accent pointer-coarse:min-h-11">
+              <label className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded px-2 text-[13px] text-secondary hover:bg-hover focus-within:outline-2 focus-within:outline-accent pointer-coarse:min-h-11">
                 <Upload size={14} aria-hidden /> Upload .txt
                 <input type="file" aria-label="Upload TXT reference" accept=".txt,text/plain" className="sr-only"
                   onChange={(event) => {

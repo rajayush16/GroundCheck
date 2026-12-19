@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ChevronDown, Github, LoaderCircle, RotateCcw } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import Image from "next/image";
 import { Editor } from "@/components/editor";
 import { Results } from "@/components/results";
@@ -148,16 +149,17 @@ export default function Home() {
     <>
       <header className="border-b border-line bg-surface">
         <div className="workspace flex h-15 items-center justify-between">
-          <div className="flex items-center gap-2 text-[18px] font-semibold tracking-tight">
+          <div className="flex items-center gap-2 max-[359px]:gap-1 max-[359px]:text-base text-[18px] font-semibold tracking-tight">
             <Image src="/icon.svg" width={28} height={28} alt="" unoptimized />
             GroundCheck
           </div>
-          <div className="flex items-center gap-4 sm:gap-5">
-            <span role="status" className="flex items-center gap-2 text-[13px] text-secondary">
+          <div className="flex items-center gap-1 sm:gap-4">
+            <span role="status" className="flex items-center gap-2 text-[13px] text-secondary max-[359px]:text-xs">
               <span aria-hidden className={`size-1.5 rounded-full ${connection === "online" ? "bg-positive" : "bg-muted"}`} />
               {connection === "online" ? "API online" : connection === "checking" ? "Checking API" : "API offline"}
             </span>
-            <span className="h-4 border-l border-line" aria-hidden />
+            <span className="hidden h-4 border-l border-line sm:block" aria-hidden />
+            <ThemeToggle />
             <a href="https://github.com/rajayush16/GroundCheck" aria-label="GitHub"
               className="flex min-h-11 min-w-8 items-center justify-center gap-2 rounded text-[13px] font-medium hover:underline">
               <Github size={17} aria-hidden /><span className="hidden sm:inline">GitHub</span>
@@ -189,7 +191,7 @@ export default function Home() {
             if (!event.repeat) event.currentTarget.requestSubmit();
           }
         }}>
-          <div className="grid divide-y divide-line overflow-hidden rounded-lg border border-zinc-300 bg-surface md:h-[388px] md:min-h-72 md:resize-y md:grid-cols-2 md:divide-x md:divide-y-0">
+          <div className="grid divide-y divide-line overflow-hidden rounded-lg border border-control bg-surface md:h-[388px] md:min-h-72 md:resize-y md:grid-cols-2 md:divide-x md:divide-y-0">
             <Editor id="reference" label="Reference document" text={reference} max={MAX_REFERENCE}
               placeholder="Paste the policy or source text here…" onFile={upload}
               onChange={(text) => { invalidate(); setExample(""); setReference(text); }} />
@@ -221,7 +223,7 @@ export default function Home() {
                 aria-keyshortcuts="Control+Enter Meta+Enter" className="min-h-10 gap-3 px-4 text-sm max-md:flex-1">
                 {busy && <LoaderCircle size={16} className="animate-spin" aria-hidden />}
                 {busy ? "Analyzing…" : "Analyze answer"}
-                {!busy && <kbd aria-hidden className="hidden rounded border border-white/30 px-1.5 font-mono text-xs sm:inline">Ctrl ↵</kbd>}
+                {!busy && <kbd aria-hidden className="hidden rounded border border-surface/30 px-1.5 font-mono text-xs sm:inline">Ctrl ↵</kbd>}
               </Button>
             </div>
           </div>

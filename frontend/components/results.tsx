@@ -17,7 +17,7 @@ function ClaimRow({ item }: { item: ClaimResult }) {
   return (
     <li>
       <details className="group">
-        <summary className="claim-grid focus-visible:outline-offset-[-2px] cursor-pointer list-none py-4 hover:bg-zinc-50 group-open:bg-zinc-50 [&::-webkit-details-marker]:hidden">
+        <summary className="claim-grid focus-visible:outline-offset-[-2px] cursor-pointer list-none py-4 hover:bg-canvas group-open:bg-canvas [&::-webkit-details-marker]:hidden">
           <span className="font-mono text-xs text-muted">#{item.id}</span>
           <span className="col-span-full whitespace-pre-wrap leading-6 md:col-auto">{item.claim}</span>
           <span className={`col-start-2 row-start-1 inline-flex md:col-auto items-center gap-1.5 text-[13px] font-medium md:row-auto ${color}`}>
@@ -29,7 +29,7 @@ function ClaimRow({ item }: { item: ClaimResult }) {
           </span>
           <ChevronDown size={15} aria-hidden className="col-start-3 row-start-1 justify-self-end text-secondary group-open:rotate-180 md:col-auto md:row-auto" />
         </summary>
-        <div className="space-y-3 bg-zinc-50 px-4 pb-4 md:pl-20">
+        <div className="space-y-3 bg-canvas px-4 pb-4 md:pl-20">
           <p className="leading-6">{item.reason}</p>
           {item.evidence && (
             <blockquote className={`border-l-2 pl-3 ${item.verdict === "UNSUPPORTED" ? "text-muted" : color}`}>

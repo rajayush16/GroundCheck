@@ -7,9 +7,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-ink text-white enabled:hover:bg-zinc-700 disabled:bg-zinc-600",
-        outline: "border border-line bg-surface text-ink enabled:hover:bg-zinc-100",
-        ghost: "text-secondary enabled:hover:bg-zinc-100 enabled:hover:text-ink disabled:text-muted",
+        primary: "bg-ink text-surface enabled:hover:bg-action-hover disabled:bg-action-disabled",
+        outline: "border border-line bg-surface text-ink enabled:hover:bg-hover",
+        ghost: "text-secondary enabled:hover:bg-hover enabled:hover:text-ink disabled:text-muted",
       },
     },
     defaultVariants: { variant: "primary" },

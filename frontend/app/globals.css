@@ -1,21 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #fafafa;
-  --color-surface: #fff;
-  --color-ink: #18181b;
-  --color-secondary: #52525b;
-  --color-muted: #686871;
-  --color-line: #e0e0e4;
-  --color-accent: #0f766e;
-  --color-positive: #13734b;
-  --color-caution: #985204;
-  --color-negative: #b42327;
+  --color-canvas: light-dark(#fafafa, #111113);
+  --color-surface: light-dark(#fff, #19191c);
+  --color-ink: light-dark(#18181b, #f4f4f5);
+  --color-secondary: light-dark(#52525b, #c5c5ce);
+  --color-muted: light-dark(#686871, #a1a1aa);
+  --color-line: light-dark(#e0e0e4, #343439);
+  --color-control: light-dark(#d4d4d8, #48484f);
+  --color-hover: light-dark(#f4f4f5, #2c2c31);
+  --color-action-hover: light-dark(#3f3f46, #d4d4d8);
+  --color-action-disabled: light-dark(#52525b, #a1a1aa);
+  --color-accent: light-dark(#0f766e, #5eead4);
+  --color-positive: light-dark(#13734b, #6ee7a9);
+  --color-caution: light-dark(#985204, #fbc266);
+  --color-negative: light-dark(#b42327, #ff8a90);
   --font-sans: Inter, "Segoe UI", system-ui, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, monospace;
 }
 
 @layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
   body {
     @apply bg-canvas font-sans text-sm text-ink antialiased;
   }
@@ -34,7 +50,7 @@
   }
 
   ::selection {
-    background: #c4ede8;
+    background: light-dark(#c4ede8, #155e59);
     color: var(--color-ink);
   }
 
@@ -52,7 +68,7 @@
 
 @layer components {
   .control {
-    @apply min-h-9 appearance-none rounded-md border border-zinc-300 bg-surface pl-3 pr-9 text-[13px] font-medium transition-colors duration-150 enabled:hover:border-zinc-400 disabled:text-muted pointer-coarse:min-h-11;
+    @apply min-h-9 appearance-none rounded-md border border-control bg-surface pl-3 pr-9 text-[13px] font-medium transition-colors duration-150 enabled:hover:border-muted disabled:text-muted pointer-coarse:min-h-11;
     field-sizing: content;
   }
 
